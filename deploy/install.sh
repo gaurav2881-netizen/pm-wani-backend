@@ -45,6 +45,14 @@ fi
 echo "==> [1/7] Packages"
 apt-get update -y
 DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql freeradius-postgresql nginx python3-venv
+# Pinned dependency versions are tested against 3.11/3.12; newer system pythons (e.g. 3.14 on fresh
+# images) can hit brand-new interpreter/library incompatibilities, so prefer 3.12 for the venv if available.
+if command -v python3.12 >/dev/null 2>&1; then
+  PYBIN=python3.12
+else
+  DEBIAN_FRONTEND=noninteractive apt-get install -y python3.12 python3.12-venv 2>/dev/null \
+    && PYBIN=python3.12 || PYBIN=python3
+fi
 systemctl enable --now postgresql
 
 echo "==> [2/7] PostgreSQL database"
@@ -119,7 +127,7 @@ id -u pmwani >/dev/null 2>&1 || useradd --system --home "$APP_DIR" --shell /usr/
 mkdir -p "$APP_DIR"
 rm -rf "$APP_DIR/app"
 cp -r "$SRC_DIR/app" "$SRC_DIR/requirements.txt" "$APP_DIR/"
-[[ -d $APP_DIR/venv ]] || python3 -m venv "$APP_DIR/venv"
+[[ -d $APP_DIR/venv ]] || "$PYBIN" -m venv "$APP_DIR/venv"
 "$APP_DIR/venv/bin/pip" install -q --upgrade pip
 "$APP_DIR/venv/bin/pip" install -q -r "$APP_DIR/requirements.txt"
 chown -R pmwani:pmwani "$APP_DIR"

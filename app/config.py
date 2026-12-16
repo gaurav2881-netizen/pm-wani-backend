@@ -20,9 +20,12 @@ class Settings(BaseSettings):
     otp_ttl_seconds: int = 300
     otp_max_attempts: int = 5
     otp_max_per_10min: int = 5
-    sms_provider: str = "demo"            # demo | msg91
+    sms_provider: str = "demo"            # demo | msg91 | springedge
     msg91_authkey: str = ""
     msg91_template_id: str = ""           # DLT-approved MSG91 template; must contain ##otp##
+    springedge_apikey: str = ""
+    springedge_sender: str = ""           # approved DLT sender/header id, e.g. "EVEDIN"
+    springedge_template: str = "Dear user,\nThis is your mobile verification OTP {otp} .\nRegards,\nEVEDIN"
 
     # Roles
     pdoa_phones: str = ""                 # comma separated 10-digit numbers that become PDOA admins on login

@@ -54,6 +54,20 @@ def send_sms(phone: str, code: str) -> None:
             log.error("MSG91 error %s: %s", r.status_code, r.text[:200])
             raise OtpError("sms_failed", "Could not send the OTP. Please try again.")
         return
+    if s.sms_provider == "springedge" and s.springedge_apikey:
+        # The message body must match the DLT-approved template text exactly (only the
+        # OTP digits vary), or the carrier silently drops it.
+        message = s.springedge_template.format(otp=code)
+        r = httpx.post(
+            "https://web.springedge.com/api/web/send",
+            data={"apikey": s.springedge_apikey, "sender": s.springedge_sender,
+                  "to": f"91{phone}", "message": message, "format": "json"},
+            timeout=10,
+        )
+        if r.status_code >= 400:
+            log.error("SpringEdge error %s: %s", r.status_code, r.text[:200])
+            raise OtpError("sms_failed", "Could not send the OTP. Please try again.")
+        return
     log.info("DEMO OTP for %s: %s", phone, code)
 
 

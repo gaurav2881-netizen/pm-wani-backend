@@ -34,6 +34,7 @@ Logs: `sudo journalctl -u pmwani-api -f`.
 | `PDOA_PHONES` | Numbers that become PDOA admins on login (comma separated) |
 | `OTP_DEMO=true` | OTP is returned in the API response (`demo_otp`) and shown on the portal; no SMS |
 | `SMS_PROVIDER=msg91`, `MSG91_AUTHKEY`, `MSG91_TEMPLATE_ID` | Real SMS via MSG91 with a DLT-approved template containing `##otp##` (check the request format against MSG91's current docs before going live). Set `OTP_DEMO=false`. |
+| `SMS_PROVIDER=springedge`, `SPRINGEDGE_APIKEY`, `SPRINGEDGE_SENDER`, `SPRINGEDGE_TEMPLATE` | Real SMS via SpringEdge (`web.springedge.com/api/web/send`). `SPRINGEDGE_TEMPLATE` must match the DLT-approved template text exactly, with `{otp}` where the code goes. Set `OTP_DEMO=false`. |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Empty = mock payments. Use test keys first, then live. |
 | `RAZORPAY_WEBHOOK_SECRET` | For `/api/v1/payments/razorpay/webhook` (events `payment.captured`, `order.paid`). Webhooks need HTTPS (domain). |
 | `CHILLI_UAMSECRET` | Must equal `uamsecret` in `/etc/config/chilli` on every AP |

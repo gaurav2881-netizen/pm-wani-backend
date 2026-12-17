@@ -64,6 +64,7 @@ def send_sms(phone: str, code: str) -> None:
                   "to": f"91{phone}", "message": message, "format": "json"},
             timeout=10,
         )
+        log.info("SpringEdge response %s: %s", r.status_code, r.text[:500])
         if r.status_code >= 400:
             log.error("SpringEdge error %s: %s", r.status_code, r.text[:200])
             raise OtpError("sms_failed", "Could not send the OTP. Please try again.")
